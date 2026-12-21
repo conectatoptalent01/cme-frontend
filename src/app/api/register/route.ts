@@ -52,7 +52,8 @@ export async function POST(req: Request) {
     const upstream = await fetch(`${API}/auth/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ email, password, fullName, phone, role: normalizedRole }),
+      // el backend espera full_name (snake_case); se envían ambos por compatibilidad
+      body: JSON.stringify({ email, password, full_name: fullName, fullName, phone, role: normalizedRole }),
       cache: "no-store",
       credentials: "include",
     });
@@ -70,6 +71,8 @@ export async function POST(req: Request) {
 
     if (!upstream.ok) {
       const msg = data?.error || data?.message || `auth_signup_upstream_${upstream.status}`;
+      // registro de diagnóstico sin datos sensibles (nunca la contraseña)
+      console.error("[register] upstream_not_ok", { status: upstream.status, msg, role: normalizedRole });
       const status = /conflict|already|23505/i.test(String(msg)) ? 409 : upstream.status || 400;
       return NextResponse.json({ error: msg }, { status });
     }
