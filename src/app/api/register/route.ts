@@ -16,6 +16,22 @@ function resolveApiUrl(reqUrl: string) {
   }
 }
 
+/** Mensajes en español para los motivos que devuelve el backend al registrarse. */
+function friendlySignupError(code: string, status: number): string {
+  const c = code.toLowerCase();
+  if (c.includes("email_rate_limit")) {
+    return "Se enviaron demasiados correos de confirmación en poco tiempo. Espera unos minutos e inténtalo de nuevo.";
+  }
+  if (c.includes("email_already_registered") || c.includes("already") || status === 409) {
+    return "Ya existe una cuenta con ese correo. Inicia sesión o recupera tu contraseña.";
+  }
+  if (c.includes("weak_password")) return "La contraseña es muy débil. Usa al menos 8 caracteres con letras y números.";
+  if (c.includes("email_invalid")) return "El correo no es válido.";
+  if (c.includes("role_not_allowed")) return "Ese tipo de cuenta no está permitido.";
+  if (status >= 500) return "No pudimos crear la cuenta por un problema del servidor. Inténtalo de nuevo en unos minutos.";
+  return code;
+}
+
 function isValidEmail(email: unknown): email is string {
   return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -70,11 +86,13 @@ export async function POST(req: Request) {
     }
 
     if (!upstream.ok) {
-      const msg = data?.error || data?.message || `auth_signup_upstream_${upstream.status}`;
+      // Nest manda el motivo en "message" ("error" es solo el nombre del código HTTP)
+      const rawMsg = Array.isArray(data?.message) ? data.message[0] : data?.message;
+      const msg = String(rawMsg || data?.error || `auth_signup_upstream_${upstream.status}`);
       // registro de diagnóstico sin datos sensibles (nunca la contraseña)
       console.error("[register] upstream_not_ok", { status: upstream.status, msg, role: normalizedRole });
       const status = /conflict|already|23505/i.test(String(msg)) ? 409 : upstream.status || 400;
-      return NextResponse.json({ error: msg }, { status });
+      return NextResponse.json({ error: friendlySignupError(msg, status), code: msg }, { status });
     }
 
     const user = data?.user || data?.profile || null;
