@@ -1,0 +1,59 @@
+.banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  background: #ffffff;
+  color: #152048;
+  border: 1px solid #e3e6f0;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(21, 32, 72, 0.18);
+  font-size: 0.9rem;
+}
+
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  line-height: 1.35;
+}
+
+.text span {
+  color: #4a5175;
+}
+
+.install {
+  flex: 0 0 auto;
+  background: #152048;
+  color: #ffffff;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.close {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 0;
+  color: #8a8fa8;
+  font-size: 1rem;
+  padding: 6px;
+  cursor: pointer;
+}
